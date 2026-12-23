@@ -16,6 +16,8 @@ header p{margin:4px 0 0;font-size:.85rem;opacity:.9}
 main{padding:12px;max-width:640px;margin:0 auto}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
 h2{font-size:1rem;margin:0 0 10px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.pill{min-height:40px;padding:6px 14px;border:1.5px solid var(--ac);border-radius:999px;background:#fff;color:var(--ac);font-weight:600;font-family:inherit;font-size:.9rem;cursor:pointer}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{position:relative}
 .chip input,.seg input{position:absolute;opacity:0;pointer-events:none}
@@ -28,7 +30,7 @@ h2{font-size:1rem;margin:0 0 10px}
 .seg input:checked + span{background:var(--ac);color:#fff;border-color:var(--ac)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;flex-wrap:wrap}
 .row + .row{border-top:1px dashed var(--line)}
-input[type=number],input[type=tel],textarea{font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;width:100%}
+input[type=number],input[type=tel],input[type=search],textarea{font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;width:100%}
 input[type=number]{width:96px}
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac)}
 .meal{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
@@ -68,6 +70,11 @@ summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:
 <main>
   <section class="card">
     <h2>1. אלרגנים של המטופל</h2>
+    <div class="presets">
+      <button type="button" class="pill" data-preset="milk-soy">חלב + סויה</button>
+      <button type="button" class="pill" data-preset="nuts">כל האגוזים</button>
+      <button type="button" class="pill" data-preset="none">ניקוי</button>
+    </div>
     <div class="chips" id="chips"></div>
   </section>
 
@@ -83,6 +90,7 @@ summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:
 
   <section class="card">
     <h2>התפריט המותאם</h2>
+    <input type="search" id="q" placeholder="חיפוש מוצר…" style="margin-bottom:10px">
     <div id="warnBox"></div>
     <p class="legend"><span class="red">אדום</span> = מכיל · <span class="orange">כתום</span> = עלול להכיל</p>
     <div id="result"></div>
@@ -115,6 +123,12 @@ const DEFAULT_MAP = {
   'הוספות ידניות (לא מהאקסל)': ['בוקר', 'ערב']
 };
 
+const PRESETS = {
+  'milk-soy': ['חלב ומוצריו', 'סויה'],
+  'nuts': ['אגוזים', 'פקאן', 'לוז', 'פיסטוק', 'קשיו', 'שקדים'],
+  'none': []
+};
+
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let currentMsg = '';
@@ -134,8 +148,15 @@ function buildMap(){
   }).join('');
 }
 
+function applyPreset(key){
+  const set = PRESETS[key] || [];
+  document.querySelectorAll('#chips input').forEach(i => { i.checked = set.includes(i.value); });
+  render();
+}
+
 function compute(){
   const sel = [...document.querySelectorAll('#chips input:checked')].map(i => i.value);
+  const q = ($('q').value || '').trim().toLowerCase();
   const many = sel.length > 0;
   const mapOn = {};
   document.querySelectorAll('#map input').forEach(i => { mapOn[i.dataset.cat + '|' + i.dataset.meal] = i.checked; });
@@ -148,6 +169,7 @@ function compute(){
     DATA.categories.forEach((c, ci) => {
       if (!mapOn[ci + '|' + meal]) return;
       c.items.forEach(it => {
+        if (q && !it.name.toLowerCase().includes(q)) return;
         const b = blockedBy(it);
         (b.length ? out : ok).push({ name: it.name, b, al: it.al });
       });
@@ -226,6 +248,7 @@ $('copy').onclick = async () => {
 
 document.addEventListener('change', render);
 document.addEventListener('input', render);
+document.querySelectorAll('.pill[data-preset]').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
 
 buildChips();
 buildMap();
