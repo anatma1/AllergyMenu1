@@ -75,6 +75,7 @@ summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:
     <h2>1. אלרגנים של המטופל</h2>
     <div class="presets">
       <button type="button" class="pill" data-preset="milk-soy">חלב + סויה</button>
+      <button type="button" class="pill" data-preset="gluten-milk">גלוטן + חלב</button>
       <button type="button" class="pill" data-preset="nuts">כל האגוזים</button>
       <button type="button" class="pill" data-preset="none">ניקוי</button>
     </div>
@@ -148,6 +149,7 @@ function buildMap(){
 
 const PRESETS = {
   'milk-soy': ['חלב ומוצריו', 'סויה'],
+  'gluten-milk': ['גלוטן', 'חלב ומוצריו'],
   'nuts': ['אגוזים', 'פקאן', 'לוז', 'פיסטוק', 'קשיו', 'שקדים'],
   'none': []
 };
