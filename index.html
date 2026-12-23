@@ -58,6 +58,9 @@ summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:
 .presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .pill{min-height:40px;padding:6px 14px;border:1.5px solid var(--ac);border-radius:999px;background:#fff;color:var(--ac);font-weight:600;font-family:inherit;font-size:.9rem;cursor:pointer}
 .legend{font-size:.8rem;color:var(--mut);margin:0 0 8px}
+.prod summary{font-size:.8rem;color:var(--ac);min-height:32px}
+.pdet{font-size:.8rem;color:var(--mut);margin:4px 0 0;line-height:1.5}
+.ver{text-align:center;font-size:.75rem;color:var(--mut);margin:4px 0 12px}
 .disclaim{font-size:.8rem;color:var(--mut);text-align:center;margin:8px 0 0}
 </style>
 </head>
@@ -96,6 +99,7 @@ summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:
     <div id="result"></div>
     <p class="disclaim">מבוסס על טבלת האלרגנים של המטבח. יש לאשר מול דיאטנית לפני שליחה.</p>
   </section>
+  <p class="ver">גרסה 2026.12.23 · מבוסס על טבלת אלרגנים 2026_1</p>
 
   <details class="card">
     <summary>הגדרות מתקדמות: שיוך קטגוריות לארוחות ופרי וירקות</summary>
@@ -171,7 +175,7 @@ function compute(){
       c.items.forEach(it => {
         if (q && !it.name.toLowerCase().includes(q)) return;
         const b = blockedBy(it);
-        (b.length ? out : ok).push({ name: it.name, b, al: it.al });
+        (b.length ? out : ok).push({ name: it.name, b, al: it.al, cat: c.name });
       });
     });
     res[meal] = { ok, out };
@@ -196,6 +200,15 @@ function textTags(al){
   return `\n  *${parts.join(' | ')}*`;
 }
 
+function detailHtml(i){
+  const none = DATA.allergens.filter(a => !i.al[a]);
+  return `<div class="pdet">קטגוריה: ${esc(i.cat)}<br>ללא סימון באקסל: ${none.length ? none.map(esc).join(', ') : 'אין'}</div>`;
+}
+
+function itemHtml(i){
+  return `<li><div>${esc(i.name)}</div>${tagsHtml(i.al)}<details class="prod"><summary>פרטים</summary>${detailHtml(i)}</details></li>`;
+}
+
 function mealCard(meal, d, r){
   const tag = meal === 'צהרים' ? '<span class="tag lunch">בשרי</span>' : '<span class="tag">חלבי</span>';
   let body;
@@ -203,11 +216,11 @@ function mealCard(meal, d, r){
     body = `<ul class="special-list"><li class="special">מנה סגורה ללא אלרגנים</li><li>ירקות שלמים</li><li>פרי</li></ul>`;
   } else {
     body = d.ok.length
-      ? `<ul>${d.ok.map(i => `<li>${esc(i.name)}${tagsHtml(i.al)}</li>`).join('')}</ul>`
+      ? `<ul>${d.ok.map(itemHtml).join('')}</ul>`
       : `<p class="note">אין מוצרים מתאימים</p>`;
     if (d.out.length) {
       body += `<details><summary>הוסרו (${d.out.length})</summary>
-               <ul class="removed">${d.out.map(i => `<li>${esc(i.name)}${tagsHtml(i.al)}</li>`).join('')}</ul></details>`;
+               <ul class="removed">${d.out.map(itemHtml).join('')}</ul></details>`;
     }
   }
   return `<div class="meal"><h3>${meal} ${tag}</h3>${body}</div>`;
