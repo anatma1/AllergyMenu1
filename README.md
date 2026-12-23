@@ -8,6 +8,7 @@
 <style>
 :root{--ac:#0f766e;--ac2:#134e4a;--bg:#f2f6f5;--card:#fff;--ink:#1c2b2a;--mut:#64766f;--line:#d9e5e2;--warn:#9a3412;--ok:#166534}
 *{box-sizing:border-box}
+html,body{overflow-x:hidden}
 body{margin:0;font-family:system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5;padding-bottom:110px}
 header{background:linear-gradient(135deg,var(--ac2),var(--ac));color:#fff;padding:18px 16px 16px}
 header h1{margin:0;font-size:1.2rem}
@@ -36,7 +37,8 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac)}
 .tag{font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:999px;background:#ecfdf5;color:var(--ok)}
 .tag.lunch{background:#fff1f2;color:#be123c}
 ul{margin:0;padding-inline-start:20px}
-li{margin:4px 0}
+li{margin:8px 0;font-size:1.05rem;overflow-wrap:anywhere;word-break:break-word}
+.removed li{font-size:.9rem}
 .special-list{list-style:none;padding:0}
 .special{background:#fff7ed;border:1px solid #fed7aa;color:var(--warn);border-radius:12px;padding:10px 12px;font-weight:700;margin-bottom:8px}
 .note{color:var(--mut);font-size:.85rem;margin:6px 0}
@@ -52,7 +54,7 @@ summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:
 .btn.sec{background:#fff;color:var(--ac);border:1.5px solid var(--ac);flex:0 0 38%}
 .red{color:#b91c1c;font-weight:600}
 .orange{color:#c2410c;font-weight:600}
-.tags{font-size:.85rem}
+.tags{display:block;font-size:.75rem;line-height:1.4;margin-top:2px;color:var(--mut)}
 .legend{font-size:.8rem;color:var(--mut);margin:0 0 8px}
 .disclaim{font-size:.8rem;color:var(--mut);text-align:center;margin:8px 0 0}
 </style>
@@ -118,7 +120,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 let currentMsg = '';
 
 function buildChips(){
-  $('chips').innerHTML = DATA.allergens.map(a =>
+  $('chips').innerHTML = [...DATA.allergens].sort((a, b) => a.localeCompare(b, 'he')).map(a =>
     `<label class="chip"><input type="checkbox" value="${esc(a)}"><span>${esc(a)}</span></label>`
   ).join('');
 }
@@ -158,7 +160,7 @@ function compute(){
 function tagsHtml(al){
   const e = Object.entries(al);
   if (!e.length) return '';
-  return ` <span class="tags">(${e.map(([a, v]) => `<span class="${v === 'מכיל' ? 'red' : 'orange'}">${esc(a)}</span>`).join(', ')})</span>`;
+  return `<span class="tags">${e.map(([a, v]) => `<span class="${v === 'מכיל' ? 'red' : 'orange'}">${esc(a)}</span>`).join(', ')}</span>`;
 }
 
 function textTags(al){
@@ -169,7 +171,7 @@ function textTags(al){
   const parts = [];
   if (contains.length) parts.push(`מכיל: ${contains.join(', ')}`);
   if (may.length) parts.push(`עלול להכיל: ${may.join(', ')}`);
-  return ` (${parts.join(' | ')})`;
+  return `\n  *${parts.join(' | ')}*`;
 }
 
 function mealCard(meal, d, r){
