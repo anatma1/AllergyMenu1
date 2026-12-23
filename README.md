@@ -163,17 +163,6 @@ function tagsHtml(al){
   return `<span class="tags">${e.map(([a, v]) => `<span class="${v === 'מכיל' ? 'red' : 'orange'}">${esc(a)}</span>`).join(', ')}</span>`;
 }
 
-function textTags(al){
-  const e = Object.entries(al);
-  if (!e.length) return '';
-  const contains = e.filter(([, v]) => v === 'מכיל').map(([a]) => a);
-  const may = e.filter(([, v]) => v !== 'מכיל').map(([a]) => a);
-  const parts = [];
-  if (contains.length) parts.push(`מכיל: ${contains.join(', ')}`);
-  if (may.length) parts.push(`עלול להכיל: ${may.join(', ')}`);
-  return `\n  *${parts.join(' | ')}*`;
-}
-
 function mealCard(meal, d, r){
   const tag = meal === 'צהרים' ? '<span class="tag lunch">בשרי</span>' : '<span class="tag">חלבי</span>';
   let body;
@@ -192,14 +181,14 @@ function mealCard(meal, d, r){
 }
 
 function buildMessage(r, show){
-  const lines = ['תפריט מותאם אלרגיות', `אלרגנים: ${r.sel.length ? r.sel.join(', ') : 'ללא'}`];
+  const lines = [`*אלרגנים: ${r.sel.length ? r.sel.join(', ') : 'ללא'}*`];
   for (const meal of show) {
     const d = r.res[meal];
     lines.push('', `${meal}:`);
     if (d.special) {
       lines.push('- מנה סגורה ללא אלרגנים', '- ירקות שלמים', '- פרי');
     } else {
-      lines.push(...(d.ok.length ? d.ok.map(i => `- ${i.name}${textTags(i.al)}`) : ['- אין מוצרים מתאימים']));
+      lines.push(...(d.ok.length ? d.ok.map(i => `- ${i.name}`) : ['- אין מוצרים מתאימים']));
     }
   }
   return lines.join('\n');
