@@ -55,6 +55,8 @@ summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:
 .red{color:#b91c1c;font-weight:600}
 .orange{color:#c2410c;font-weight:600}
 .tags{display:block;font-size:.75rem;line-height:1.4;margin-top:2px;color:var(--mut)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.pill{min-height:40px;padding:6px 14px;border:1.5px solid var(--ac);border-radius:999px;background:#fff;color:var(--ac);font-weight:600;font-family:inherit;font-size:.9rem;cursor:pointer}
 .legend{font-size:.8rem;color:var(--mut);margin:0 0 8px}
 .disclaim{font-size:.8rem;color:var(--mut);text-align:center;margin:8px 0 0}
 </style>
@@ -68,6 +70,11 @@ summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:
 <main>
   <section class="card">
     <h2>1. אלרגנים של המטופל</h2>
+    <div class="presets">
+      <button type="button" class="pill" data-preset="milk-soy">חלב + סויה</button>
+      <button type="button" class="pill" data-preset="nuts">כל האגוזים</button>
+      <button type="button" class="pill" data-preset="none">ניקוי</button>
+    </div>
     <div class="chips" id="chips"></div>
   </section>
 
@@ -83,6 +90,7 @@ summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:
 
   <section class="card">
     <h2>התפריט המותאם</h2>
+    <input type="search" id="q" placeholder="חיפוש מוצר…" style="margin-bottom:10px">
     <div id="warnBox"></div>
     <p class="legend"><span class="red">אדום</span> = מכיל · <span class="orange">כתום</span> = עלול להכיל</p>
     <div id="result"></div>
@@ -134,8 +142,21 @@ function buildMap(){
   }).join('');
 }
 
+const PRESETS = {
+  'milk-soy': ['חלב ומוצריו', 'סויה'],
+  'nuts': ['אגוזים', 'פקאן', 'לוז', 'פיסטוק', 'קשיו', 'שקדים'],
+  'none': []
+};
+
+function applyPreset(key){
+  const set = PRESETS[key] || [];
+  document.querySelectorAll('#chips input').forEach(i => { i.checked = set.includes(i.value); });
+  render();
+}
+
 function compute(){
   const sel = [...document.querySelectorAll('#chips input:checked')].map(i => i.value);
+  const q = ($('q').value || '').trim().toLowerCase();
   const many = sel.length > 0;
   const mapOn = {};
   document.querySelectorAll('#map input').forEach(i => { mapOn[i.dataset.cat + '|' + i.dataset.meal] = i.checked; });
@@ -148,6 +169,7 @@ function compute(){
     DATA.categories.forEach((c, ci) => {
       if (!mapOn[ci + '|' + meal]) return;
       c.items.forEach(it => {
+        if (q && !it.name.toLowerCase().includes(q)) return;
         const b = blockedBy(it);
         (b.length ? out : ok).push({ name: it.name, b, al: it.al });
       });
@@ -237,6 +259,7 @@ $('copy').onclick = async () => {
 
 document.addEventListener('change', render);
 document.addEventListener('input', render);
+document.querySelectorAll('.pill[data-preset]').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
 
 buildChips();
 buildMap();
