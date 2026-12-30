@@ -1,290 +1,500 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="he" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<link rel="apple-touch-icon" href="./icon-192.png">
-<meta name="theme-color" content="#1f7a5a">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>מחשבון תפריט מותאם אלרגיות</title>
-<meta name="claude:search" content="מחשבון תפריט מותאם אישית למטופלים עם אלרגיות, מותאם לנייד. בוחרים אלרגנים ומקבלים רשימת מוצרים מותרים לבוקר, צהרים וערב לפי טבלת האלרגנים של המטבח. אפשר לשלוח את התפריט למטבח בוואטסאפ או להעתיק אותו.">
-<style>
-:root{--ac:#0f766e;--ac2:#134e4a;--bg:#f2f6f5;--card:#fff;--ink:#1c2b2a;--mut:#64766f;--line:#d9e5e2;--warn:#9a3412;--ok:#166534}
-*{box-sizing:border-box}
-html,body{overflow-x:hidden}
-body{margin:0;font-family:system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5;padding-bottom:110px}
-header{background:linear-gradient(135deg,var(--ac2),var(--ac));color:#fff;padding:18px 16px 16px}
-header h1{margin:0;font-size:1.2rem}
-header p{margin:4px 0 0;font-size:.85rem;opacity:.9}
-main{padding:12px;max-width:640px;margin:0 auto}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
-h2{font-size:1rem;margin:0 0 10px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{position:relative}
-.chip input,.seg input{position:absolute;opacity:0;pointer-events:none}
-.chip span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-size:.95rem;cursor:pointer;user-select:none}
-.chip input:checked + span{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
-.chip input:focus-visible + span,.seg input:focus-visible + span{outline:3px solid #5eead4}
-.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.seg label{position:relative}
-.seg span{display:flex;align-items:center;justify-content:center;min-height:48px;border:1.5px solid var(--line);border-radius:12px;font-weight:600;background:#fff}
-.seg input:checked + span{background:var(--ac);color:#fff;border-color:var(--ac)}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;flex-wrap:wrap}
-.row + .row{border-top:1px dashed var(--line)}
-input[type=number],input[type=tel],textarea{font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;width:100%}
-input[type=number]{width:96px}
-input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac)}
-.meal{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
-.meal:first-child{border-top:0;margin-top:0;padding-top:0}
-.meal h3{margin:0 0 6px;font-size:1rem;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.tag{font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:999px;background:#ecfdf5;color:var(--ok)}
-.tag.lunch{background:#fff1f2;color:#be123c}
-ul{margin:0;padding-inline-start:20px}
-li{margin:8px 0;font-size:1.05rem;overflow-wrap:anywhere;word-break:break-word}
-.removed li{font-size:.9rem}
-.special-list{list-style:none;padding:0}
-.special{background:#fff7ed;border:1px solid #fed7aa;color:var(--warn);border-radius:12px;padding:10px 12px;font-weight:700;margin-bottom:8px}
-.note{color:var(--mut);font-size:.85rem;margin:6px 0}
-.warn{background:#fff7ed;border:1px solid #fed7aa;color:var(--warn);border-radius:12px;padding:10px 12px;font-size:.9rem;margin-bottom:12px}
-details{margin-top:6px}
-summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center;color:var(--ac)}
-.removed{font-size:.85rem;color:var(--mut)}
-.mapline{font-size:.9rem}
-.mapline label{display:inline-flex;gap:4px;align-items:center;margin-inline-start:10px}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;box-shadow:0 -6px 16px rgba(0,0,0,.07)}
-.btn{flex:1;display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;font-weight:700;font-size:1rem;text-decoration:none;border:0;cursor:pointer;background:var(--ac);color:#fff;font-family:inherit}
-.btn.wa{background:#25d366;color:#052e16}
-.btn.sec{background:#fff;color:var(--ac);border:1.5px solid var(--ac);flex:0 0 38%}
-.red{color:#b91c1c;font-weight:600}
-.orange{color:#c2410c;font-weight:600}
-.tags{display:block;font-size:.75rem;line-height:1.4;margin-top:2px;color:var(--mut)}
-.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-.pill{min-height:40px;padding:6px 14px;border:1.5px solid var(--ac);border-radius:999px;background:#fff;color:var(--ac);font-weight:600;font-family:inherit;font-size:.9rem;cursor:pointer}
-.legend{font-size:.8rem;color:var(--mut);margin:0 0 8px}
-.prod summary{font-size:.8rem;color:var(--ac);min-height:32px}
-.pdet{font-size:.8rem;color:var(--mut);margin:4px 0 0;line-height:1.5}
-.ver{text-align:center;font-size:.75rem;color:var(--mut);margin:4px 0 12px}
-.disclaim{font-size:.8rem;color:var(--mut);text-align:center;margin:8px 0 0}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>אלרגנים במזון - מטבח שניידר</title>
+  <style>
+    :root {
+      --bg: #f4f8fa;
+      --card: #ffffff;
+      --ink: #243642;
+      --muted: #647785;
+      --line: #dbe5ec;
+      --mint: #c9ece0;
+      --mint-dark: #216e54;
+      --sky: #cfe4f5;
+      --sky-dark: #1f547a;
+      --peach: #fce1d2;
+      --peach-dark: #9c3b1e;
+      --lemon: #fdf2c5;
+      --lemon-dark: #855e00;
+      --shadow: 0 6px 18px rgba(36, 54, 66, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Calibri, "Segoe UI", Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #d8ecf8 0%, #d4f0e5 100%);
+      border: 1px solid #c3dfea;
+      border-radius: 20px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: clamp(24px, 4vw, 32px);
+      color: #1c3a4c;
+    }
+
+    .hero p {
+      margin: 0;
+      color: #466070;
+      font-size: 16px;
+    }
+
+    .updated {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.75);
+      color: #466070;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .notice {
+      margin-top: 14px;
+      background: var(--peach);
+      border: 1px solid #f0c2a8;
+      border-radius: 14px;
+      padding: 12px 16px;
+      color: var(--peach-dark);
+      font-weight: 700;
+      font-size: 15px;
+      text-align: center;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 20px;
+      margin-top: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 19px;
+      color: #1c3a4c;
+    }
+
+    .allergen-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+      gap: 8px;
+    }
+
+    .allergen {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fbfdfe;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      user-select: none;
+    }
+
+    .allergen input {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: #2c6f9b;
+      flex-shrink: 0;
+    }
+
+    .allergen:has(input:checked) {
+      background: var(--sky);
+      border-color: #8cbcd9;
+      font-weight: 700;
+    }
+
+    .clear-row {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .clear-btn {
+      border: 1px solid #c6d4de;
+      background: #f0f4f7;
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 9px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .clear-btn:hover { background: #e3ebf0; }
+
+    .legend {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pill.red { background: var(--peach); color: var(--peach-dark); }
+    .pill.yellow { background: var(--lemon); color: var(--lemon-dark); }
+    .pill.green { background: var(--mint); color: var(--mint-dark); }
+
+    .tools {
+      display: flex;
+      gap: 10px;
+      margin: 10px 0 6px;
+    }
+
+    .btn {
+      flex: 1;
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #f8fbfd;
+      color: var(--ink);
+      transition: all 0.15s;
+    }
+
+    .btn.mint:hover { border-color: #7cc9ae; background: #edf8f3; }
+    .btn.sky:hover { border-color: #84b8db; background: #edf5fb; }
+
+    .btn.mint.active {
+      background: var(--mint);
+      border-color: #5cb596;
+      color: var(--mint-dark);
+    }
+
+    .btn.sky.active {
+      background: var(--sky);
+      border-color: #6ea9cf;
+      color: var(--sky-dark);
+    }
+
+    .subnote {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .search {
+      width: 100%;
+      border: 1px solid #c6d4de;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 16px;
+      background: #fbfdfe;
+      color: var(--ink);
+    }
+
+    .search:focus {
+      outline: 2px solid #84b8db;
+      border-color: #84b8db;
+      background: #ffffff;
+    }
+
+    .results {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .group-title {
+      grid-column: 1 / -1;
+      margin: 12px 0 0;
+      padding: 9px 14px;
+      background: #eaf2f8;
+      border-right: 4px solid #6ea9cf;
+      border-radius: 10px;
+      color: #1f4763;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .group-title:first-child { margin-top: 0; }
+
+    .food {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      min-width: 0;
+    }
+
+    .food.ok { border-top: 4px solid #69be9e; }
+    .food.review { border-top: 4px solid #e7c655; }
+    .food.blocked { border-top: 4px solid #df8c6d; }
+
+    .food h3 {
+      margin: 0 0 4px;
+      font-size: 16.5px;
+      color: #1c3a4c;
+    }
+
+    .cat {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .statusline, .product-allergens {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      padding: 20px;
+      text-align: center;
+      border: 1px dashed #c6d4de;
+      border-radius: 12px;
+      color: var(--muted);
+      background: #fafcfd;
+    }
+
+    .foot {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12.5px;
+      margin: 18px 4px 6px;
+    }
+
+    @media (max-width: 560px) {
+      .wrap { padding: 10px; }
+      .hero { padding: 18px 14px; }
+      .panel { padding: 14px; }
+      .tools { gap: 8px; }
+      .btn { font-size: 15px; padding: 11px 8px; }
+      .allergen-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .results { grid-template-columns: 1fr; }
+      .clear-btn { width: 100%; }
+    }
+  </style>
 </head>
 <body>
-<header>
-  <h1>מחשבון תפריט מותאם אלרגיות</h1>
-  <p>בחרו אלרגנים, בחרו ארוחה, ושלחו למטבח</p>
-</header>
+  <main class="wrap">
+    <section class="hero">
+      <h1>אלרגנים במזון - מטבח שניידר</h1>
+      <p>סינון מהיר של מוצרי מזון לפי אלרגנים ובדיקת פרטי האלרגנים של כל מוצר</p>
+      <div class="updated">תאריך עדכון: אוקטובר 2026</div>
+    </section>
 
-<main>
-  <section class="card">
-    <h2>1. אלרגנים של המטופל</h2>
-    <div class="presets">
-      <button type="button" class="pill" data-preset="milk-soy">חלב + סויה</button>
-      <button type="button" class="pill" data-preset="gluten-milk">גלוטן + חלב</button>
-      <button type="button" class="pill" data-preset="nuts">כל האגוזים</button>
-      <button type="button" class="pill" data-preset="none">ניקוי</button>
-    </div>
-    <div class="chips" id="chips"></div>
-  </section>
+    <div class="notice">חשוב: יש לוודא אל מול טבלת האלרגנים של המטבח את התוצאות לפני הגשה.</div>
 
-  <section class="card">
-    <h2>2. ארוחה לשליחה</h2>
-    <div class="seg">
-      <label><input type="radio" name="meal" id="m-all" value="הכל" checked><span>הכל</span></label>
-      <label><input type="radio" name="meal" id="m-b" value="בוקר"><span>בוקר</span></label>
-      <label><input type="radio" name="meal" id="m-l" value="צהרים"><span>צהרים</span></label>
-      <label><input type="radio" name="meal" id="m-d" value="ערב"><span>ערב</span></label>
-    </div>
-  </section>
+    <section class="panel">
+      <h2>1. בחירת האלרגנים לסינון</h2>
+      <div class="allergen-grid" id="allergens"></div>
+      <div class="clear-row">
+        <button class="clear-btn" id="clearAll" type="button">נקה בחירה</button>
+        <div class="legend">
+          <span class="pill red">● מכיל</span>
+          <span class="pill yellow">● עלול להכיל</span>
+          <span class="pill green">● ללא סימון בעייתי</span>
+        </div>
+      </div>
+    </section>
 
-  <section class="card">
-    <h2>התפריט המותאם</h2>
-    <input type="search" id="q" placeholder="חיפוש מוצר…" style="margin-bottom:10px">
-    <div id="warnBox"></div>
-    <p class="legend"><span class="red">אדום</span> = מכיל · <span class="orange">כתום</span> = עלול להכיל</p>
-    <div id="result"></div>
-    <p class="disclaim">מבוסס על טבלת האלרגנים של המטבח. יש לאשר מול דיאטנית לפני שליחה.</p>
-  </section>
-  <p class="ver">גרסה 2026.12.23 · מבוסס על טבלת אלרגנים 2026_1</p>
+    <section class="panel">
+      <h2>2. הצגת מוצרי המזון</h2>
+      <div class="tools">
+        <button class="btn mint" id="showSuitable" type="button">מזונות מתאימים</button>
+        <button class="btn sky" id="showAll" type="button">הצג את כל המזונות</button>
+      </div>
+      <div class="subnote" id="summaryNote">בחרו אלרגן אחד או יותר ולחצו על "מזונות מתאימים" כדי לראות רק מוצרים נקיים מהם.</div>
+      <div id="results" class="results">
+        <div class="empty">בחרו אחת מהאפשרויות למעלה להצגת המוצרים.</div>
+      </div>
+    </section>
 
-  <details class="card">
-    <summary>הגדרות מתקדמות: שיוך קטגוריות לארוחות ופרי וירקות</summary>
-    <p class="note">סמנו לאילו ארוחות שייכת כל קטגוריה.</p>
-    <div id="map"></div>
+    <section class="panel">
+      <h2>3. חיפוש מוצר ובדיקת האלרגנים שלו</h2>
+      <input class="search" id="productSearch" type="search" placeholder="הקלידו שם מוצר, למשל: טונה, טחינה, יופלה או לחם..." autocomplete="off">
+      <div class="subnote">מציג את כל האלרגנים של המוצר לפי הטבלה (מכיל / עלול להכיל / ללא סימון בעייתי).</div>
+      <div id="productSearchResults" class="results">
+        <div class="empty">הקלידו שם מוצר כדי לראות את פירוט האלרגנים שלו.</div>
+      </div>
+    </section>
 
-  </details>
-</main>
+    <p class="foot">הכלי מסייע בסינון ראשוני בלבד ואינו מחליף בדיקת תווית יצרן, מניעת זיהום צולב והנחיות מטבח עדכניות. © כל הזכויות שמורות לענת מסלנסקי - דיאטנית קלינית. מרכז שניידר.</p>
+  </main>
 
-<div class="bottom">
-  <a class="btn wa" id="waLink" href="https://wa.me/" target="_blank" rel="noopener">שלח למטבח בוואטסאפ</a>
-  <button class="btn sec" id="copy" type="button">העתק</button>
-</div>
+  <script>
+    const DATA = {"allergens":["אגוזים","בוטנים","פקאן","לוז","פיסטוק","קשיו","שקדים","דגים","גלוטן","חלב ומוצריו","סויה","שומשום","ביצים","סלרי","חרדל","קוקוס","סולפיטים"],"products":[{"name":"גבינה צהובה 28%","category":"מוצרי חלב ומעדנים כולל מוצרי סויה","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"free","חלב ומוצריו":"contains","סויה":"free","שומשום":"free","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":3},{"name":"גבינה לבנה 5%","category":"מוצרי חלב ומעדנים כולל מוצרי סויה","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"free","חלב ומוצריו":"contains","סויה":"free","שומשום":"free","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":4},{"name":"גבינה לבנה 0.5%","category":"מוצרי חלב ומעדנים כולל מוצרי סויה","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"free","חלב ומוצריו":"contains","סויה":"free","שומשום":"free","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":5},{"name":"קוטג' 5%","category":"מוצרי חלב ומעדנים כולל מוצרי סויה","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"free","חלב ומוצריו":"contains","סויה":"free","שומשום":"free","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":6},{"name":"גיל 3%","category":"מוצרי חלב ומעדנים כולל מוצרי סויה","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"free","חלב ומוצריו":"contains","סויה":"free","שומשום":"free","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":7},{"name":"חמאה תנובה","category":"מוצרי חלב ומעדנים כולל מוצרי סויה","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"free","חלב ומוצריו":"contains","סויה":"free","שומשום":"free","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":8},{"name":"גבינת שמנת 25% נפוליאון","category":"מוצרי חלב ומעדנים כולל מוצרי סויה","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"free","חלב ומוצריו":"contains","סויה":"free","שומשום":"free","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":9},{"name":"יופלה ביו תות/ אפרסק 3%","category":"מוצרי חלב ומעדנים כולל מוצרי סויה","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"free","חלב ומוצריו":"contains","סויה":"free","שומשום":"free","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":10},{"name":"מעדן תנובה מופחת קלוריות בטעם שוקולד 0%","category":"מוצרי חלב ומעדנים כולל מוצרי סויה","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"free","חלב ומוצריו":"contains","סויה":"free","שומשום":"free","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":11},{"name":"קרלו שוקולד 1.5%","category":"מוצרי חלב ומעדנים כולל מוצרי סויה","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"free","חלב ומוצריו":"contains","סויה":"free","שומשום":"free","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":12},{"name":"קרלו וניל 1.5%","category":"מוצרי חלב ומעדנים כולל מוצרי סויה","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"free","חלב ומוצריו":"contains","סויה":"free","שומשום":"free","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":13},{"name":"קרלו מיני בטעם שוקולד וקצפת 8.9%","category":"מוצרי חלב ומעדנים כולל מוצרי סויה","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"free","חלב ומוצריו":"contains","סויה":"free","שומשום":"free","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":14},{"name":"באדי תות 3%","category":"מוצרי חלב ומעדנים כולל מוצרי סויה","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"free","חלב ומוצריו":"contains","סויה":"free","שומשום":"free","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":15},{"name":"שמנת חמוצה 15%","category":"מוצרי חלב ומעדנים כולל מוצרי סויה","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"free","חלב ומוצריו":"contains","סויה":"free","שומשום":"free","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":16},{"name":"יוגורט ביו 3%","category":"מוצרי חלב ומעדנים כולל מוצרי סויה","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"free","חלב ומוצריו":"contains","סויה":"free","שומשום":"free","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":17},{"name":"שוקו בשקית 2%","category":"מוצרי חלב ומעדנים כולל מוצרי סויה","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"free","חלב ומוצריו":"contains","סויה":"free","שומשום":"free","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":18},{"name":"תאומים (גמדים של תנובה)","category":"מוצרי חלב ומעדנים כולל מוצרי סויה","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"may","גלוטן":"free","חלב ומוצריו":"contains","סויה":"free","שומשום":"free","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":19},{"name":"שמנת עמידה להקצפה 38%","category":"מוצרי חלב ומעדנים כולל מוצרי סויה","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"free","חלב ומוצריו":"contains","סויה":"free","שומשום":"free","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":20},{"name":"משקה סויה the bridge","category":"מוצרי חלב ומעדנים כולל מוצרי סויה","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"free","חלב ומוצריו":"free","סויה":"contains","שומשום":"free","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":21},{"name":"משקה סויה תנובה","category":"מוצרי חלב ומעדנים כולל מוצרי סויה","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"may","דגים":"free","גלוטן":"free","חלב ומוצריו":"free","סויה":"contains","שומשום":"free","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":22},{"name":"מעדן סויה אלפרו בטעם וניל","category":"מוצרי חלב ומעדנים כולל מוצרי סויה","statuses":{"אגוזים":"may","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"free","חלב ומוצריו":"free","סויה":"contains","שומשום":"free","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"may","סולפיטים":"free"},"row":23},{"name":"מעדן סויה וניל של תנובה","category":"מוצרי חלב ומעדנים כולל מוצרי סויה","statuses":{"אגוזים":"may","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"may","דגים":"free","גלוטן":"free","חלב ומוצריו":"free","סויה":"contains","שומשום":"free","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":24},{"name":"מעדן סויה שוקולד של תנובה","category":"מוצרי חלב ומעדנים כולל מוצרי סויה","statuses":{"אגוזים":"may","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"may","דגים":"free","גלוטן":"free","חלב ומוצריו":"free","סויה":"contains","שומשום":"free","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":25},{"name":"ממרח בטעם דובדבן","category":"ריבות, סלטים וממרחים","statuses":{"אגוזים":"may","בוטנים":"may","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"may","חלב ומוצריו":"free","סויה":"may","שומשום":"may","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":27},{"name":"ממרח אוכמניות","category":"ריבות, סלטים וממרחים","statuses":{"אגוזים":"may","בוטנים":"may","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"may","חלב ומוצריו":"free","סויה":"may","שומשום":"may","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":28},{"name":"ממרח שזיפים","category":"ריבות, סלטים וממרחים","statuses":{"אגוזים":"may","בוטנים":"may","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"may","חלב ומוצריו":"free","סויה":"may","שומשום":"may","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":29},{"name":"ממרח בטעם תות שדה","category":"ריבות, סלטים וממרחים","statuses":{"אגוזים":"may","בוטנים":"may","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"free","חלב ומוצריו":"free","סויה":"may","שומשום":"may","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":30},{"name":"ריבת משמש ללא סוכר","category":"ריבות, סלטים וממרחים","statuses":{"אגוזים":"may","בוטנים":"may","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"may","חלב ומוצריו":"free","סויה":"may","שומשום":"may","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":31},{"name":"ריבת תות שדה ללא סוכר","category":"ריבות, סלטים וממרחים","statuses":{"אגוזים":"may","בוטנים":"may","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"may","חלב ומוצריו":"free","סויה":"may","שומשום":"may","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":32},{"name":"ממרח בטעם שוקולד של פוגל","category":"ריבות, סלטים וממרחים","statuses":{"אגוזים":"may","בוטנים":"may","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"free","חלב ומוצריו":"free","סויה":"may","שומשום":"may","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":33},{"name":"ממרח חלבה של פוגל","category":"ריבות, סלטים וממרחים","statuses":{"אגוזים":"may","בוטנים":"may","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"free","חלב ומוצריו":"free","סויה":"may","שומשום":"contains","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":34},{"name":"ממרח סילאן פוגל","category":"ריבות, סלטים וממרחים","statuses":{"אגוזים":"may","בוטנים":"may","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"free","חלב ומוצריו":"free","סויה":"may","שומשום":"may","ביצים":"may","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":35},{"name":"טחינה של פוגל","category":"ריבות, סלטים וממרחים","statuses":{"אגוזים":"may","בוטנים":"may","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"free","חלב ומוצריו":"free","סויה":"may","שומשום":"contains","ביצים":"may","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":36},{"name":"קטשופ של HELLMANN'S","category":"ריבות, סלטים וממרחים","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"free","חלב ומוצריו":"free","סויה":"may","שומשום":"may","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"may"},"row":37},{"name":"מיונז של lion","category":"ריבות, סלטים וממרחים","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"may","חלב ומוצריו":"free","סויה":"contains","שומשום":"may","ביצים":"contains","סלרי":"may","חרדל":"contains","קוקוס":"free","סולפיטים":"free"},"row":38},{"name":"סלט טחינה של יד המלך","category":"ריבות, סלטים וממרחים","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"free","חלב ומוצריו":"free","סויה":"free","שומשום":"contains","ביצים":"may","סלרי":"free","חרדל":"may","קוקוס":"free","סולפיטים":"free"},"row":39},{"name":"סלט חומוס של יד המלך","category":"ריבות, סלטים וממרחים","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"free","חלב ומוצריו":"free","סויה":"free","שומשום":"contains","ביצים":"may","סלרי":"free","חרדל":"may","קוקוס":"free","סולפיטים":"free"},"row":40},{"name":"נקניק אפוי לח טירת צבי","category":"טונה ונקניקים","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"free","חלב ומוצריו":"free","סויה":"may","שומשום":"free","ביצים":"free","סלרי":"may","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":42},{"name":"טונה סטארקיסט במים","category":"טונה ונקניקים","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"contains","גלוטן":"free","חלב ומוצריו":"free","סויה":"free","שומשום":"free","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":43},{"name":"טונה בשמן צמחי ויליפוד","category":"טונה ונקניקים","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"contains","גלוטן":"free","חלב ומוצריו":"free","סויה":"contains","שומשום":"free","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":44},{"name":"טונה במי מלח ויליפוד","category":"טונה ונקניקים","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"contains","גלוטן":"free","חלב ומוצריו":"free","סויה":"free","שומשום":"free","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":45},{"name":"פרכיות אורז B&D","category":"לחמים  ופריכיות","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"free","חלב ומוצריו":"free","סויה":"may","שומשום":"free","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":47},{"name":"לחמניה דגנית אגמי","category":"לחמים  ופריכיות","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"contains","חלב ומוצריו":"free","סויה":"contains","שומשום":"may","ביצים":"may","סלרי":"free","חרדל":"may","קוקוס":"free","סולפיטים":"free"},"row":48},{"name":"לחם מלא דגנים קל אגמי","category":"לחמים  ופריכיות","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"contains","חלב ומוצריו":"free","סויה":"contains","שומשום":"may","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":49},{"name":"לחם שחור פרוס אחיד אגמי","category":"לחמים  ופריכיות","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"contains","חלב ומוצריו":"free","סויה":"may","שומשום":"may","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":50},{"name":"לחמניה מחיטה מלאה דגנית אגמי","category":"לחמים  ופריכיות","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"contains","חלב ומוצריו":"free","סויה":"contains","שומשום":"may","ביצים":"may","סלרי":"free","חרדל":"may","קוקוס":"free","סולפיטים":"free"},"row":51},{"name":"פיתות אגמי","category":"לחמים  ופריכיות","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"contains","חלב ומוצריו":"free","סויה":"may","שומשום":"may","ביצים":"may","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":52},{"name":"לחמניות מיני ללא גלוטן של green","category":"לחמים  ופריכיות","statuses":{"אגוזים":"may","בוטנים":"may","פקאן":"may","לוז":"may","פיסטוק":"may","קשיו":"may","שקדים":"may","דגים":"free","גלוטן":"free","חלב ומוצריו":"may","סויה":"contains","שומשום":"contains","ביצים":"contains","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":53},{"name":"מאפה ג'בטה ללא גלוטן BARILI","category":"לחמים  ופריכיות","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"free","חלב ומוצריו":"free","סויה":"contains","שומשום":"may","ביצים":"may","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":54},{"name":"חטיף חלבה וניל","category":"חטיפים / שונות","statuses":{"אגוזים":"may","בוטנים":"may","פקאן":"may","לוז":"may","פיסטוק":"may","קשיו":"may","שקדים":"may","דגים":"free","גלוטן":"free","חלב ומוצריו":"free","סויה":"contains","שומשום":"contains","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"may","סולפיטים":"free"},"row":56},{"name":"חטיף חלבה ללא תוספת סוכר","category":"חטיפים / שונות","statuses":{"אגוזים":"may","בוטנים":"free","פקאן":"free","לוז":"may","פיסטוק":"may","קשיו":"may","שקדים":"may","דגים":"free","גלוטן":"free","חלב ומוצריו":"free","סויה":"may","שומשום":"contains","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"may","סולפיטים":"free"},"row":57},{"name":"קורנפלקס תלמה","category":"חטיפים / שונות","statuses":{"אגוזים":"may","בוטנים":"may","פקאן":"may","לוז":"may","פיסטוק":"may","קשיו":"may","שקדים":"may","דגים":"free","גלוטן":"contains","חלב ומוצריו":"may","סויה":"may","שומשום":"may","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"may","סולפיטים":"free"},"row":58},{"name":"ברנפלקס תלמה","category":"חטיפים / שונות","statuses":{"אגוזים":"may","בוטנים":"free","פקאן":"may","לוז":"may","פיסטוק":"free","קשיו":"free","שקדים":"may","דגים":"free","גלוטן":"contains","חלב ומוצריו":"free","סויה":"may","שומשום":"free","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"may","סולפיטים":"free"},"row":59},{"name":"בייגלה אסם","category":"חטיפים / שונות","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"contains","חלב ומוצריו":"free","סויה":"contains","שומשום":"may","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":60},{"name":"עוגיות חיטה מלאה ללא תוספת סוכר \"מן\"","category":"חטיפים / שונות","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"contains","חלב ומוצריו":"free","סויה":"contains","שומשום":"may","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":61},{"name":"ופל מצופה \"עדין\"","category":"חטיפים / שונות","statuses":{"אגוזים":"may","בוטנים":"may","פקאן":"may","לוז":"may","פיסטוק":"may","קשיו":"may","שקדים":"may","דגים":"free","גלוטן":"contains","חלב ומוצריו":"may","סויה":"contains","שומשום":"may","ביצים":"may","סלרי":"free","חרדל":"free","קוקוס":"may","סולפיטים":"free"},"row":62},{"name":"ופל מצופה \"מנעמים\"","category":"חטיפים / שונות","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"may","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"contains","חלב ומוצריו":"free","סויה":"contains","שומשום":"free","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":63},{"name":"פתי בר פרו פלוס","category":"חטיפים / שונות","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"contains","חלב ומוצריו":"free","סויה":"free","שומשום":"free","ביצים":"contains","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":64},{"name":"מאפין בטעם וניל אחוה","category":"חטיפים / שונות","statuses":{"אגוזים":"may","בוטנים":"may","פקאן":"may","לוז":"may","פיסטוק":"may","קשיו":"may","שקדים":"may","דגים":"free","גלוטן":"contains","חלב ומוצריו":"free","סויה":"contains","שומשום":"may","ביצים":"contains","סלרי":"free","חרדל":"free","קוקוס":"may","סולפיטים":"free"},"row":65},{"name":"מאפין בטעם שוקולד אחוה","category":"חטיפים / שונות","statuses":{"אגוזים":"may","בוטנים":"may","פקאן":"may","לוז":"may","פיסטוק":"may","קשיו":"may","שקדים":"may","דגים":"free","גלוטן":"contains","חלב ומוצריו":"free","סויה":"contains","שומשום":"may","ביצים":"contains","סלרי":"free","חרדל":"free","קוקוס":"may","סולפיטים":"free"},"row":66},{"name":"מאפין בטעם שוקו-צ'יפס אחוה","category":"חטיפים / שונות","statuses":{"אגוזים":"may","בוטנים":"may","פקאן":"may","לוז":"may","פיסטוק":"may","קשיו":"may","שקדים":"may","דגים":"free","גלוטן":"contains","חלב ומוצריו":"free","סויה":"contains","שומשום":"may","ביצים":"contains","סלרי":"free","חרדל":"free","קוקוס":"may","סולפיטים":"free"},"row":67},{"name":"גרנולה ללא תוספת סוכר פינאטס","category":"חטיפים / שונות","statuses":{"אגוזים":"may","בוטנים":"may","פקאן":"may","לוז":"may","פיסטוק":"may","קשיו":"contains","שקדים":"contains","דגים":"free","גלוטן":"contains","חלב ומוצריו":"free","סויה":"may","שומשום":"may","ביצים":"may","סלרי":"free","חרדל":"free","קוקוס":"may","סולפיטים":"free"},"row":68},{"name":"ג'לי פטל","category":"חטיפים / שונות","statuses":{"אגוזים":"may","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"may","דגים":"free","גלוטן":"free","חלב ומוצריו":"free","סויה":"may","שומשום":"free","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":69},{"name":"שלוקים כרמית","category":"חטיפים / שונות","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"free","חלב ומוצריו":"free","סויה":"free","שומשום":"free","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":70},{"name":"ג'לי דיאט בטעם לימון","category":"חטיפים / שונות","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"free","חלב ומוצריו":"free","סויה":"free","שומשום":"free","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":71},{"name":"רסק תפוחי עץ ללא תוספת סוכר","category":"חטיפים / שונות","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"free","חלב ומוצריו":"free","סויה":"free","שומשום":"free","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":72},{"name":"יוגורט ביו 1.5%","category":"לא במלאי הקבוע, אך ניתן להזמין:","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"free","חלב ומוצריו":"contains","סויה":"free","שומשום":"free","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":78},{"name":"יופלה ביו דיאט 0% שומן עם פרי","category":"לא במלאי הקבוע, אך ניתן להזמין:","statuses":{"אגוזים":"free","בוטנים":"free","פקאן":"free","לוז":"free","פיסטוק":"free","קשיו":"free","שקדים":"free","דגים":"free","גלוטן":"free","חלב ומוצריו":"contains","סויה":"free","שומשום":"free","ביצים":"free","סלרי":"free","חרדל":"free","קוקוס":"free","סולפיטים":"free"},"row":79}]};
 
-<script>
-const DATA = {"allergens": ["אגוזים", "בוטנים", "פקאן", "לוז", "פיסטוק", "קשיו", "שקדים", "דגים", "גלוטן", "חלב ומוצריו", "סויה", "שומשום", "ביצים", "סלרי", "חרדל", "קוקוס", "סולפיטים"], "categories": [{"name": "מוצרי חלב ומעדנים כולל מוצרי סויה", "items": [{"name": "גבינה צהובה 28%", "al": {"חלב ומוצריו": "מכיל"}}, {"name": "גבינה לבנה 5%", "al": {"חלב ומוצריו": "מכיל"}}, {"name": "גבינה לבנה 0.5%", "al": {"חלב ומוצריו": "מכיל"}}, {"name": "קוטג' 5%", "al": {"חלב ומוצריו": "מכיל"}}, {"name": "גיל 3%", "al": {"חלב ומוצריו": "מכיל"}}, {"name": "חמאה תנובה", "al": {"חלב ומוצריו": "מכיל"}}, {"name": "גבינת שמנת 25% נפוליאון", "al": {"חלב ומוצריו": "מכיל"}}, {"name": "יופלה ביו תות/ אפרסק 3%", "al": {"חלב ומוצריו": "מכיל"}}, {"name": "מעדן תנובה מופחת קלוריות בטעם שוקולד 0%", "al": {"חלב ומוצריו": "מכיל"}}, {"name": "קרלו שוקולד 1.5%", "al": {"חלב ומוצריו": "מכיל"}}, {"name": "קרלו וניל 1.5%", "al": {"חלב ומוצריו": "מכיל"}}, {"name": "קרלו מיני בטעם שוקולד וקצפת 8.9%", "al": {"חלב ומוצריו": "מכיל"}}, {"name": "באדי תות 3%", "al": {"חלב ומוצריו": "מכיל"}}, {"name": "שמנת חמוצה 15%", "al": {"חלב ומוצריו": "מכיל"}}, {"name": "יוגורט ביו 3%", "al": {"חלב ומוצריו": "מכיל"}}, {"name": "שוקו בשקית 2%", "al": {"חלב ומוצריו": "מכיל"}}, {"name": "תאומים (גמדים של תנובה)", "al": {"דגים": "עלול להכיל", "חלב ומוצריו": "מכיל"}}, {"name": "שמנת עמידה להקצפה 38%", "al": {"חלב ומוצריו": "מכיל"}}, {"name": "משקה סויה the bridge", "al": {"סויה": "מכיל"}}, {"name": "משקה סויה תנובה", "al": {"שקדים": "עלול להכיל", "סויה": "מכיל"}}, {"name": "מעדן סויה אלפרו בטעם וניל", "al": {"אגוזים": "עלול להכיל", "סויה": "מכיל", "קוקוס": "עלול להכיל"}}, {"name": "מעדן סויה וניל של תנובה", "al": {"אגוזים": "עלול להכיל", "שקדים": "עלול להכיל", "סויה": "מכיל"}}, {"name": "מעדן סויה שוקולד של תנובה", "al": {"אגוזים": "עלול להכיל", "שקדים": "עלול להכיל", "סויה": "מכיל"}}]}, {"name": "ריבות, סלטים וממרחים", "items": [{"name": "ממרח בטעם דובדבן", "al": {"אגוזים": "עלול להכיל", "בוטנים": "עלול להכיל", "גלוטן": "עלול להכיל", "סויה": "עלול להכיל", "שומשום": "עלול להכיל"}}, {"name": "ממרח אוכמניות", "al": {"אגוזים": "עלול להכיל", "בוטנים": "עלול להכיל", "גלוטן": "עלול להכיל", "סויה": "עלול להכיל", "שומשום": "עלול להכיל"}}, {"name": "ממרח שזיפים", "al": {"אגוזים": "עלול להכיל", "בוטנים": "עלול להכיל", "גלוטן": "עלול להכיל", "סויה": "עלול להכיל", "שומשום": "עלול להכיל"}}, {"name": "ממרח בטעם תות שדה", "al": {"אגוזים": "עלול להכיל", "בוטנים": "עלול להכיל", "סויה": "עלול להכיל", "שומשום": "עלול להכיל"}}, {"name": "ריבת משמש ללא סוכר", "al": {"אגוזים": "עלול להכיל", "בוטנים": "עלול להכיל", "גלוטן": "עלול להכיל", "סויה": "עלול להכיל", "שומשום": "עלול להכיל"}}, {"name": "ריבת תות שדה ללא סוכר", "al": {"אגוזים": "עלול להכיל", "בוטנים": "עלול להכיל", "גלוטן": "עלול להכיל", "סויה": "עלול להכיל", "שומשום": "עלול להכיל"}}, {"name": "ממרח בטעם שוקולד של פוגל", "al": {"אגוזים": "עלול להכיל", "בוטנים": "עלול להכיל", "סויה": "עלול להכיל", "שומשום": "עלול להכיל"}}, {"name": "ממרח חלבה של פוגל", "al": {"אגוזים": "עלול להכיל", "בוטנים": "עלול להכיל", "סויה": "עלול להכיל", "שומשום": "מכיל"}}, {"name": "ממרח סילאן פוגל", "al": {"אגוזים": "עלול להכיל", "בוטנים": "עלול להכיל", "סויה": "עלול להכיל", "שומשום": "עלול להכיל", "ביצים": "עלול להכיל"}}, {"name": "טחינה של פוגל", "al": {"אגוזים": "עלול להכיל", "בוטנים": "עלול להכיל", "סויה": "עלול להכיל", "שומשום": "מכיל", "ביצים": "עלול להכיל"}}, {"name": "קטשופ של HELLMANN'S", "al": {"סויה": "עלול להכיל", "שומשום": "עלול להכיל", "סולפיטים": "עלול להכיל"}}, {"name": "מיונז של lion", "al": {"גלוטן": "עלול להכיל", "סויה": "מכיל", "שומשום": "עלול להכיל", "ביצים": "מכיל", "סלרי": "עלול להכיל", "חרדל": "מכיל"}}, {"name": "סלט טחינה של יד המלך", "al": {"שומשום": "מכיל", "ביצים": "עלול להכיל", "חרדל": "עלול להכיל"}}, {"name": "סלט חומוס של יד המלך", "al": {"שומשום": "מכיל", "ביצים": "עלול להכיל", "חרדל": "עלול להכיל"}}]}, {"name": "טונה ונקניקים", "items": [{"name": "נקניק אפוי לח טירת צבי", "al": {"סויה": "עלול להכיל", "סלרי": "עלול להכיל"}}, {"name": "טונה סטארקיסט במים", "al": {"דגים": "מכיל"}}, {"name": "טונה בשמן צמחי ויליפוד", "al": {"דגים": "מכיל", "סויה": "מכיל"}}, {"name": "טונה במי מלח ויליפוד", "al": {"דגים": "מכיל"}}]}, {"name": "לחמים ופריכיות", "items": [{"name": "פרכיות אורז B&D", "al": {"סויה": "עלול להכיל"}}, {"name": "לחמניה דגנית אגמי", "al": {"גלוטן": "מכיל", "סויה": "מכיל", "שומשום": "עלול להכיל", "ביצים": "עלול להכיל", "חרדל": "עלול להכיל"}}, {"name": "לחם מלא דגנים קל אגמי", "al": {"סויה": "מכיל", "שומשום": "עלול להכיל"}}, {"name": "לחם שחור פרוס אחיד אגמי", "al": {"סויה": "עלול להכיל", "שומשום": "עלול להכיל"}}, {"name": "לחמניה מחיטה מלאה דגנית אגמי", "al": {"סויה": "מכיל", "ביצים": "עלול להכיל", "חרדל": "עלול להכיל"}}, {"name": "פיתות אגמי", "al": {"סויה": "עלול להכיל", "שומשום": "עלול להכיל", "ביצים": "עלול להכיל"}}, {"name": "לחמניות מיני ללא גלוטן של green", "al": {"אגוזים": "עלול להכיל", "בוטנים": "עלול להכיל", "פקאן": "עלול להכיל", "לוז": "עלול להכיל", "פיסטוק": "עלול להכיל", "קשיו": "עלול להכיל", "שקדים": "עלול להכיל", "חלב ומוצריו": "עלול להכיל", "סויה": "מכיל", "שומשום": "מכיל", "ביצים": "מכיל"}}, {"name": "מאפה ג'בטה ללא גלוטן BARILI", "al": {"סויה": "מכיל", "שומשום": "עלול להכיל", "ביצים": "עלול להכיל"}}]}, {"name": "חטיפים / שונות", "items": [{"name": "חטיף חלבה וניל", "al": {"אגוזים": "עלול להכיל", "בוטנים": "עלול להכיל", "פקאן": "עלול להכיל", "לוז": "עלול להכיל", "פיסטוק": "עלול להכיל", "קשיו": "עלול להכיל", "שקדים": "עלול להכיל", "סויה": "מכיל", "שומשום": "מכיל", "קוקוס": "עלול להכיל"}}, {"name": "חטיף חלבה ללא תוספת סוכר", "al": {"אגוזים": "עלול להכיל", "לוז": "עלול להכיל", "פיסטוק": "עלול להכיל", "קשיו": "עלול להכיל", "שקדים": "עלול להכיל", "סויה": "עלול להכיל", "שומשום": "מכיל", "קוקוס": "עלול להכיל"}}, {"name": "קורנפלקס תלמה", "al": {"אגוזים": "עלול להכיל", "בוטנים": "עלול להכיל", "פקאן": "עלול להכיל", "לוז": "עלול להכיל", "פיסטוק": "עלול להכיל", "קשיו": "עלול להכיל", "שקדים": "עלול להכיל", "גלוטן": "מכיל", "חלב ומוצריו": "עלול להכיל", "סויה": "עלול להכיל", "שומשום": "עלול להכיל", "קוקוס": "עלול להכיל"}}, {"name": "ברנפלקס תלמה", "al": {"אגוזים": "עלול להכיל", "פקאן": "עלול להכיל", "לוז": "עלול להכיל", "שקדים": "עלול להכיל", "גלוטן": "מכיל", "סויה": "עלול להכיל", "קוקוס": "עלול להכיל"}}, {"name": "בייגלה אסם", "al": {"גלוטן": "מכיל", "סויה": "מכיל", "שומשום": "עלול להכיל"}}, {"name": "עוגיות חיטה מלאה ללא תוספת סוכר \"מן\"", "al": {"גלוטן": "מכיל", "סויה": "מכיל", "שומשום": "עלול להכיל"}}, {"name": "ופל מצופה \"עדין\"", "al": {"אגוזים": "עלול להכיל", "בוטנים": "עלול להכיל", "פקאן": "עלול להכיל", "לוז": "עלול להכיל", "פיסטוק": "עלול להכיל", "קשיו": "עלול להכיל", "שקדים": "עלול להכיל", "גלוטן": "מכיל", "חלב ומוצריו": "עלול להכיל", "סויה": "מכיל", "שומשום": "עלול להכיל", "ביצים": "עלול להכיל", "קוקוס": "עלול להכיל"}}, {"name": "ופל מצופה \"מנעמים\"", "al": {"לוז": "עלול להכיל", "גלוטן": "מכיל", "סויה": "מכיל"}}, {"name": "פתי בר פרו פלוס", "al": {"גלוטן": "מכיל", "ביצים": "מכיל"}}, {"name": "מאפין בטעם וניל אחוה", "al": {"אגוזים": "עלול להכיל", "בוטנים": "עלול להכיל", "פקאן": "עלול להכיל", "לוז": "עלול להכיל", "פיסטוק": "עלול להכיל", "קשיו": "עלול להכיל", "שקדים": "עלול להכיל", "גלוטן": "מכיל", "סויה": "מכיל", "שומשום": "עלול להכיל", "ביצים": "מכיל", "קוקוס": "עלול להכיל"}}, {"name": "מאפין בטעם שוקולד אחוה", "al": {"אגוזים": "עלול להכיל", "בוטנים": "עלול להכיל", "פקאן": "עלול להכיל", "לוז": "עלול להכיל", "פיסטוק": "עלול להכיל", "קשיו": "עלול להכיל", "שקדים": "עלול להכיל", "גלוטן": "מכיל", "סויה": "מכיל", "שומשום": "עלול להכיל", "ביצים": "מכיל", "קוקוס": "עלול להכיל"}}, {"name": "מאפין בטעם שוקו-צ'יפס אחוה", "al": {"אגוזים": "עלול להכיל", "בוטנים": "עלול להכיל", "פקאן": "עלול להכיל", "לוז": "עלול להכיל", "פיסטוק": "עלול להכיל", "קשיו": "עלול להכיל", "שקדים": "עלול להכיל", "גלוטן": "מכיל", "סויה": "מכיל", "שומשום": "עלול להכיל", "ביצים": "מכיל", "קוקוס": "עלול להכיל"}}, {"name": "גרנולה ללא תוספת סוכר פינאטס", "al": {"אגוזים": "עלול להכיל", "בוטנים": "עלול להכיל", "פקאן": "עלול להכיל", "לוז": "עלול להכיל", "פיסטוק": "עלול להכיל", "קשיו": "מכיל", "שקדים": "מכיל", "גלוטן": "מכיל", "סויה": "עלול להכיל", "שומשום": "עלול להכיל", "ביצים": "עלול להכיל"}}, {"name": "ג'לי פטל", "al": {"אגוזים": "עלול להכיל", "שקדים": "עלול להכיל", "סויה": "עלול להכיל"}}, {"name": "שלוקים כרמית", "al": {}}, {"name": "ג'לי דיאט בטעם לימון", "al": {}}, {"name": "רסק תפוחי עץ ללא תוספת סוכר", "al": {}}]}, {"name": "לא במלאי הקבוע, אך ניתן להזמין:", "items": [{"name": "יוגורט ביו 1.5%", "al": {"חלב ומוצריו": "מכיל"}}, {"name": "יופלה ביו דיאט 0% שומן עם פרי", "al": {"חלב ומוצריו": "מכיל"}}]}, {"name": "הוספות ידניות (לא מהאקסל)", "items": [{"name": "ביצה קשה", "al": {"ביצים": "מכיל"}}]}]};
-const MEALS = ['בוקר', 'צהרים', 'ערב'];
-const DEFAULT_MAP = {
-  'מוצרי חלב ומעדנים כולל מוצרי סויה': ['בוקר', 'ערב'],
-  'ריבות, סלטים וממרחים': ['בוקר', 'ערב'],
-  'טונה ונקניקים': ['צהרים'],
-  'לחמים ופריכיות': ['בוקר', 'צהרים', 'ערב'],
-  'חטיפים / שונות': ['בוקר', 'צהרים', 'ערב'],
-  'לא במלאי הקבוע, אך ניתן להזמין:': [],
-  'הוספות ידניות (לא מהאקסל)': ['בוקר', 'ערב']
-};
+    const STATUS_LABEL = {
+      contains: 'מכיל',
+      may: 'עלול להכיל',
+      free: 'ללא סימון בעייתי'
+    };
 
-const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let currentMsg = '';
+    const selected = new Set();
+    let view = 'none';
 
-function buildChips(){
-  $('chips').innerHTML = [...DATA.allergens].sort((a, b) => a.localeCompare(b, 'he')).map(a =>
-    `<label class="chip"><input type="checkbox" value="${esc(a)}"><span>${esc(a)}</span></label>`
-  ).join('');
-}
+    const allergensEl = document.getElementById('allergens');
+    const resultsEl = document.getElementById('results');
+    const summaryNoteEl = document.getElementById('summaryNote');
+    const btnSuitable = document.getElementById('showSuitable');
+    const btnAll = document.getElementById('showAll');
 
-function buildMap(){
-  $('map').innerHTML = DATA.categories.map((c, ci) => {
-    const on = DEFAULT_MAP[c.name] || [];
-    return `<div class="row mapline"><span style="flex:1 1 100%">${esc(c.name)}</span>${MEALS.map(m =>
-      `<label><input type="checkbox" data-cat="${ci}" data-meal="${m}" ${on.includes(m) ? 'checked' : ''}>${m}</label>`
-    ).join('')}</div>`;
-  }).join('');
-}
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
 
-const PRESETS = {
-  'milk-soy': ['חלב ומוצריו', 'סויה'],
-  'gluten-milk': ['גלוטן', 'חלב ומוצריו'],
-  'nuts': ['אגוזים', 'פקאן', 'לוז', 'פיסטוק', 'קשיו', 'שקדים'],
-  'none': []
-};
+    function classify(p) {
+      if (selected.size === 0) return 'none';
+      const vals = [...selected].map(a => p.statuses[a]);
+      if (vals.includes('contains')) return 'blocked';
+      if (vals.includes('may')) return 'review';
+      return 'ok';
+    }
 
-function applyPreset(key){
-  const set = PRESETS[key] || [];
-  document.querySelectorAll('#chips input').forEach(i => { i.checked = set.includes(i.value); });
-  render();
-}
+    function statusPill(a, status) {
+      const cls = status === 'contains' ? 'red' : status === 'may' ? 'yellow' : 'green';
+      return `<span class="pill ${cls}">${escapeHtml(a)}: ${STATUS_LABEL[status]}</span>`;
+    }
 
-function compute(){
-  const sel = [...document.querySelectorAll('#chips input:checked')].map(i => i.value);
-  const q = ($('q').value || '').trim().toLowerCase();
-  const many = sel.length > 0;
-  const mapOn = {};
-  document.querySelectorAll('#map input').forEach(i => { mapOn[i.dataset.cat + '|' + i.dataset.meal] = i.checked; });
-  const blockedBy = it => sel.filter(a => it.al[a]);
+    function setActiveButtons() {
+      btnSuitable.classList.toggle('active', view === 'ok');
+      btnAll.classList.toggle('active', view === 'all');
+    }
 
-  const res = {};
-  for (const meal of MEALS) {
-    if (meal === 'צהרים' && many) { res[meal] = { special: true }; continue; }
-    const ok = [], out = [];
-    DATA.categories.forEach((c, ci) => {
-      if (!mapOn[ci + '|' + meal]) return;
-      c.items.forEach(it => {
-        if (q && !it.name.toLowerCase().includes(q)) return;
-        const b = blockedBy(it);
-        (b.length ? out : ok).push({ name: it.name, b, al: it.al, cat: c.name });
+    function renderFoodList(list, root, emptyMessage) {
+      root.innerHTML = '';
+      if (!list.length) {
+        root.innerHTML = `<div class="empty">${emptyMessage}</div>`;
+        return;
+      }
+      let lastCat = null;
+      list.forEach(({ p, status }) => {
+        if (p.category !== lastCat) {
+          const heading = document.createElement('div');
+          heading.className = 'group-title';
+          heading.textContent = p.category.replace(/:$/, '');
+          root.appendChild(heading);
+          lastCat = p.category;
+        }
+        const card = document.createElement('article');
+        card.className = `food ${status}`;
+        const details = [...selected]
+          .filter(a => p.statuses[a] !== 'free')
+          .map(a => statusPill(a, p.statuses[a]))
+          .join('');
+        const label = selected.size === 0
+          ? '<span class="pill yellow">לא נבחרו אלרגנים לסינון</span>'
+          : status === 'ok'
+            ? '<span class="pill green">אין סימון בעייתי באלרגנים שנבחרו</span>'
+            : status === 'review'
+              ? '<span class="pill yellow">עלול להכיל אלרגן שנבחר</span>'
+              : '<span class="pill red">מכיל אלרגן שנבחר</span>';
+        card.innerHTML = `<h3>${escapeHtml(p.name)}</h3><div class="cat">${escapeHtml(p.category)}</div><div class="statusline">${label}${details}</div>`;
+        root.appendChild(card);
+      });
+    }
+
+    function showList(mode) {
+      view = mode;
+      setActiveButtons();
+      const list = DATA.products.map(p => ({ p, status: classify(p) }));
+      if (mode === 'ok') {
+        if (!selected.size) {
+          summaryNoteEl.textContent = 'יש לבחור לפחות אלרגן אחד לסינון.';
+          resultsEl.innerHTML = '<div class="empty">בחרו לפחות אלרגן אחד למעלה כדי לסנן מזונות מתאימים.</div>';
+          return;
+        }
+        const okList = list.filter(x => x.status === 'ok');
+        summaryNoteEl.textContent = `נמצאו ${okList.length} מזונות מתאימים ללא: ${[...selected].join(', ')}.`;
+        renderFoodList(okList, resultsEl, 'לא נמצאו מוצרים מתאימים לפי האלרגנים שנבחרו.');
+      } else {
+        summaryNoteEl.textContent = `מוצגים כל ${list.length} המוצרים מהטבלה.`;
+        renderFoodList(list, resultsEl, 'לא נמצאו מוצרים בטבלה.');
+      }
+    }
+
+    DATA.allergens.forEach(a => {
+      const label = document.createElement('label');
+      label.className = 'allergen';
+      label.innerHTML = `<input type="checkbox" value="${escapeHtml(a)}"><span>${escapeHtml(a)}</span>`;
+      label.querySelector('input').addEventListener('change', e => {
+        e.target.checked ? selected.add(a) : selected.delete(a);
+        if (view !== 'none') showList(view);
+      });
+      allergensEl.appendChild(label);
+    });
+
+    btnSuitable.addEventListener('click', () => showList('ok'));
+    btnAll.addEventListener('click', () => showList('all'));
+
+    document.getElementById('clearAll').addEventListener('click', () => {
+      selected.clear();
+      document.querySelectorAll('#allergens input[type=checkbox]').forEach(input => input.checked = false);
+      document.getElementById('productSearch').value = '';
+      view = 'none';
+      setActiveButtons();
+      summaryNoteEl.textContent = 'בחרו אלרגן אחד או יותר ולחצו על "מזונות מתאימים" כדי לראות רק מוצרים נקיים מהם.';
+      resultsEl.innerHTML = '<div class="empty">בחרו אחת מהאפשרויות למעלה להצגת המוצרים.</div>';
+      document.getElementById('productSearchResults').innerHTML = '<div class="empty">הקלידו שם מוצר כדי לראות את פירוט האלרגנים שלו.</div>';
+    });
+
+    document.getElementById('productSearch').addEventListener('input', e => {
+      const q = e.target.value.trim().toLowerCase();
+      const root = document.getElementById('productSearchResults');
+      root.innerHTML = '';
+      if (!q) {
+        root.innerHTML = '<div class="empty">הקלידו שם מוצר כדי לראות את פירוט האלרגנים שלו.</div>';
+        return;
+      }
+      const found = DATA.products.filter(p => p.name.toLowerCase().includes(q));
+      if (!found.length) {
+        root.innerHTML = '<div class="empty">לא נמצא מוצר בשם הזה. נסו מונח חיפוש אחר.</div>';
+        return;
+      }
+      found.forEach(p => {
+        const card = document.createElement('article');
+        card.className = 'food';
+        card.innerHTML = `<h3>${escapeHtml(p.name)}</h3><div class="cat">${escapeHtml(p.category)}</div><div class="product-allergens">${DATA.allergens.map(a => statusPill(a, p.statuses[a] || 'free')).join('')}</div>`;
+        root.appendChild(card);
       });
     });
-    res[meal] = { ok, out };
-  }
-  return { sel, many, res };
-}
-
-function tagsHtml(al){
-  const e = Object.entries(al);
-  if (!e.length) return '';
-  return `<span class="tags">${e.map(([a, v]) => `<span class="${v === 'מכיל' ? 'red' : 'orange'}">${esc(a)}</span>`).join(', ')}</span>`;
-}
-
-function textTags(al){
-  const e = Object.entries(al);
-  if (!e.length) return '';
-  const contains = e.filter(([, v]) => v === 'מכיל').map(([a]) => a);
-  const may = e.filter(([, v]) => v !== 'מכיל').map(([a]) => a);
-  const parts = [];
-  if (contains.length) parts.push(`מכיל: ${contains.join(', ')}`);
-  if (may.length) parts.push(`עלול להכיל: ${may.join(', ')}`);
-  return `\n  *${parts.join(' | ')}*`;
-}
-
-function detailHtml(i){
-  const none = DATA.allergens.filter(a => !i.al[a]);
-  return `<div class="pdet">קטגוריה: ${esc(i.cat)}<br>ללא סימון באקסל: ${none.length ? none.map(esc).join(', ') : 'אין'}</div>`;
-}
-
-function itemHtml(i){
-  return `<li><div>${esc(i.name)}</div>${tagsHtml(i.al)}<details class="prod"><summary>פרטים</summary>${detailHtml(i)}</details></li>`;
-}
-
-function mealCard(meal, d, r){
-  const tag = meal === 'צהרים' ? '<span class="tag lunch">בשרי</span>' : '<span class="tag">חלבי</span>';
-  let body;
-  if (d.special) {
-    body = `<ul class="special-list"><li class="special">מנה סגורה ללא אלרגנים</li><li>ירקות שלמים</li><li>פרי</li></ul>`;
-  } else {
-    body = d.ok.length
-      ? `<ul>${d.ok.map(itemHtml).join('')}</ul>`
-      : `<p class="note">אין מוצרים מתאימים</p>`;
-    if (d.out.length) {
-      body += `<details><summary>הוסרו (${d.out.length})</summary>
-               <ul class="removed">${d.out.map(itemHtml).join('')}</ul></details>`;
-    }
-  }
-  return `<div class="meal"><h3>${meal} ${tag}</h3>${body}</div>`;
-}
-
-function buildMessage(r, show){
-  const lines = [`*אלרגנים: ${r.sel.length ? r.sel.join(', ') : 'ללא'}*`];
-  for (const meal of show) {
-    const d = r.res[meal];
-    lines.push('', `${meal}:`);
-    if (d.special) {
-      lines.push('- מנה סגורה ללא אלרגנים', '- ירקות שלמים', '- פרי');
-    } else {
-      lines.push(...(d.ok.length ? d.ok.map(i => `- ${i.name}`) : ['- אין מוצרים מתאימים']));
-    }
-  }
-  return lines.join('\n');
-}
-
-function waUrl(text){
-  // No number: WhatsApp opens its own contact picker, so the user chooses any contact from their phone.
-  return `https://wa.me/?text=${encodeURIComponent(text)}`;
-}
-
-function render(){
-  const r = compute();
-  const sel = document.querySelector('input[name="meal"]:checked').value;
-  const show = sel === 'הכל' ? MEALS : [sel];
-
-  $('warnBox').innerHTML = r.many
-    ? `<div class="warn">נבחר אלרגן אחד או יותר. בצהריים מוצגת מנה סגורה ללא אלרגנים, ירקות שלמים ופרי בלבד.</div>`
-    : (r.sel.length === 0 ? `<div class="note">לא נבחרו אלרגנים, מוצג כל המלאי הזמין.</div>` : '');
-
-  $('result').innerHTML = show.map(m => mealCard(m, r.res[m], r)).join('');
-
-  currentMsg = buildMessage(r, show);
-  $('waLink').href = waUrl(currentMsg);
-}
-
-$('copy').onclick = async () => {
-  try {
-    await navigator.clipboard.writeText(currentMsg);
-    $('copy').textContent = 'הועתק ✓';
-  } catch (e) {
-    $('copy').textContent = 'ההעתקה נחסמה';
-  }
-  setTimeout(() => { $('copy').textContent = 'העתק'; }, 1500);
-};
-
-document.addEventListener('change', render);
-document.addEventListener('input', render);
-document.querySelectorAll('.pill[data-preset]').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
-
-buildChips();
-buildMap();
-render();
-</script>
-
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+  </script>
 </body>
 </html>
